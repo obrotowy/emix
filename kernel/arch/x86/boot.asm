@@ -1,5 +1,5 @@
 #include "x86/multiboot2.h"
-
+#include "x86/mmu.h"
 HEADER_LENGTH equ header_end - header_start
 
 section .multiboot
@@ -14,13 +14,29 @@ header_end:
 
 section .text
 global _start
+extern kmain
+extern boot_pdir
 _start:
   cli
-  mov esp, stack_top
-  mov word [0xB8000], 0x4141
+  
+  ; Setup 4MB pages
+  mov eax, cr4
+  or eax, CR4_PSE
+  mov cr4, eax
+
+  mov eax, boot_pdir
+  mov cr3, eax
+
+  mov eax, cr0
+  or eax, (CR0_PE | CR0_PG)
+  mov cr0, eax
+
+  mov word [0xB8000], 0x4242
+
   hang:
   hlt
   jmp hang
+
 
 section .bss
   align 4096

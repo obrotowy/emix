@@ -1,9 +1,11 @@
 ARCH?=x86
 AS=nasm
 PP=cpp
+CC=i686-elf-gcc
 
 ASFLAGS?=-Iinclude
 PPFLAGS?=-P -Iinclude -DASM_FILE
+CFLAGS=-Iinclude -g -ffreestanding -c
 ARCHDIR=arch/$(ARCH)
 
 include $(ARCHDIR)/make.config
@@ -11,6 +13,7 @@ include $(ARCHDIR)/make.config
 ASFLAGS:=$(ASFLAGS) $(KERNEL_ARCH_ASFLAGS)
 LDFLAGS:=$(LDFLAGS) $(KERNEL_ARCH_LDFLAGS)
 PPFLAGS:=$(PPFLAGS) $(KERNEL_ARCH_PPFLAGS)
+CFLAGS:=$(CFLAGS) $(KERNEL_ARCH_CFLAGS)
 
 KERNEL_OBJS=\
 	$(KERNEL_ARCH_OBJS)
@@ -20,7 +23,7 @@ KERNEL_OBJS=\
 all: kernel.elf
 
 kernel.elf: $(KERNEL_OBJS)
-	ld -T $(ARCHDIR)/linker.ld $< -o $@ $(LDFLAGS)
+	ld -T $(ARCHDIR)/linker.ld $(KERNEL_OBJS) -o $@ $(LDFLAGS)
 	grub2-file --is-x86-multiboot2 $@
 
 .i.o:
@@ -28,6 +31,9 @@ kernel.elf: $(KERNEL_OBJS)
 
 .asm.i:
 	$(PP) $(PPFLAGS) $< -o $@
+
+.c.o:
+	$(CC) $(CFLAGS) $< -o $@
 
 clean:
 	rm -f kernel.elf
