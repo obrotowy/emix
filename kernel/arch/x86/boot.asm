@@ -1,4 +1,4 @@
-%include "boot/multiboot2.inc"
+#include "x86/multiboot2.h"
 
 HEADER_LENGTH equ header_end - header_start
 
