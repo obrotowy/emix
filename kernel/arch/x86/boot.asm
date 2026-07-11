@@ -34,6 +34,9 @@ _start:
   or eax, (CR0_PE | CR0_PG)
   mov cr0, eax
 
+  ; Initialize stack
+  mov esp, stack_top
+
   ; Far jump into high address
   mov eax, kmain 
   jmp eax
