@@ -1,9 +1,9 @@
 ENTRY(_start)
 
 SECTIONS {
-  . = 1M;
+  . = 0x80100000;
 
-  .text BLOCK(4K) : ALIGN(4K) {
+  .text ALIGN(4K) : AT(0x100000) {
     *(.multiboot)
     *(.text)
   }

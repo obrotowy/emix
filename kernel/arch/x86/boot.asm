@@ -1,5 +1,6 @@
 #include "x86/multiboot2.h"
 #include "x86/mmu.h"
+#include "x86/mem.h"
 HEADER_LENGTH equ header_end - header_start
 
 section .multiboot
@@ -24,14 +25,18 @@ _start:
   or eax, CR4_PSE
   mov cr4, eax
 
-  mov eax, boot_pdir
+  ; Set page directory
+  mov eax, VTOP(boot_pdir)
   mov cr3, eax
 
+  ; Enable paging
   mov eax, cr0
   or eax, (CR0_PE | CR0_PG)
   mov cr0, eax
 
-  mov word [0xB8000], 0x4242
+  ; Far jump into high address
+  mov eax, kmain 
+  jmp eax
 
   hang:
   hlt
