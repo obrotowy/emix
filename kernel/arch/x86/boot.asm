@@ -17,6 +17,7 @@ section .text
 global _start
 extern kmain
 extern boot_pdir
+extern GDT
 _start:
   cli
   
@@ -36,6 +37,24 @@ _start:
 
   ; Initialize stack
   mov esp, stack_top
+  mov edx, GDT
+  mov eax, GDT
+  shl eax, 16
+  or eax, (5*8-1)
+  shr edx, 16
+  push edx
+  push eax
+  lgdt [esp]
+  add esp, 8
+
+  jmp 0x08:.reload_CS
+.reload_CS:
+  mov ax, 0x10
+  mov ds, ax
+  mov es, ax
+  mov fs, ax
+  mov gs, ax
+  mov ss, ax
 
   ; Far jump into high address
   mov eax, kmain 
@@ -45,9 +64,6 @@ _start:
   hlt
   jmp hang
 
-
-section .bss
-  align 4096
   stack_bottom:
     resb 4096
   stack_top:
