@@ -1,5 +1,6 @@
 #include <x86/mmu.h>
 #include <x86/mem.h>
+#include <x86/pic.h>
 
 __attribute__((aligned(PGSIZE))) pde_t boot_pdir[PD_ENTRIES] = {
   [0] = (0) | PDE_PRESENT | PDE_WRITABLE | PDE_PS,
@@ -9,6 +10,7 @@ __attribute__((aligned(PGSIZE))) pde_t boot_pdir[PD_ENTRIES] = {
 };
 
 void kmain() {
+  init_PIC();
   uint16_t* vga_buf = (uint16_t*) 0xB8000;
   vga_buf[1] = 0x4141;
   for(;;);
