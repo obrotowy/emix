@@ -69,10 +69,3 @@ _start:
     resb 4096
   stack_top:
 
-isr_stub:
-; Basic code to test if IDT works
-; Could be triggered by placing div-by-zero code
-; inside kmain() function
-  mov eax, 0xB8000
-  mov [eax], word 0x4242
-  iret
