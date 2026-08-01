@@ -1,3 +1,5 @@
+#define T_SYSCALL 0x80
+#define T_IRQ0_TIMER 32
 
 #ifndef ASM_FILE
 #include <stdint.h>

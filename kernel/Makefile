@@ -5,7 +5,7 @@ CC=i686-elf-gcc
 
 ASFLAGS?=-Iinclude
 PPFLAGS?=-P -Iinclude -DASM_FILE
-CFLAGS=-Iinclude -g -ffreestanding -c
+CFLAGS=-Iinclude -g -ffreestanding -c -Wno-incompatible-pointer-types
 ARCHDIR=arch/$(ARCH)
 
 include $(ARCHDIR)/make.config
@@ -16,7 +16,9 @@ PPFLAGS:=$(PPFLAGS) $(KERNEL_ARCH_PPFLAGS)
 CFLAGS:=$(CFLAGS) $(KERNEL_ARCH_CFLAGS)
 
 KERNEL_OBJS=\
-	$(KERNEL_ARCH_OBJS)
+	$(KERNEL_ARCH_OBJS) \
+	syscall.o \
+	syscalls/write.o
 
 .SUFFIXES: .o .c .i .asm
 

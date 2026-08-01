@@ -15,7 +15,7 @@ const gate_desc_t GATE(void* offset, uint16_t seg, uint8_t type, uint8_t dpl) {
 
 
 void init_idt() {
-  for (int i = 0; i<32; ++i)
+  for (int i = 0; i<256; ++i)
     IDT[i] = GATE(int_vectors[i], 0x8, 0xE, 0);
   
   struct IDTR  idtr = {

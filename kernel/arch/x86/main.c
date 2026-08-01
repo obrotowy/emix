@@ -17,17 +17,16 @@ __attribute__((aligned(PGSIZE))) pde_t boot_pdir[PD_ENTRIES] = {
 void kmain() {
   init_PIC();
   init_idt();
-  
-  asm volatile (
-    "xor edx, edx\n\t"
-    "mov eax, 10\n\t"
-    "xor ecx, ecx\n\t"
-    "div ecx\n\t"
+  char a[] = "kielnia\n";
+  asm(
+    "push 8;"
+    "push %0;"
+    "push 0;"
+    "mov eax, 0x2;"
+    "int 0x80;"
     :
-    :
-    : "eax", "ecx", "edx", "cc"
+    : "r"(&a)
   );
-
-  kputs("kielnia");
+  kputs("Returned from syscall :)");
   for (;;);
 }
