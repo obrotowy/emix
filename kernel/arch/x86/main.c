@@ -17,6 +17,7 @@ __attribute__((aligned(PGSIZE))) pde_t boot_pdir[PD_ENTRIES] = {
 void kmain() {
   init_PIC();
   init_idt();
+  
   asm volatile (
     "xor edx, edx\n\t"
     "mov eax, 10\n\t"
@@ -26,6 +27,7 @@ void kmain() {
     :
     : "eax", "ecx", "edx", "cc"
   );
+
   kputs("kielnia");
   for (;;);
 }

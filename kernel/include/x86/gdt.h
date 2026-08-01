@@ -1,5 +1,12 @@
 #pragma once
 
+#define SEG_NULL  0
+#define SEG_KCODE 1
+#define SEG_KDATA 2
+#define SEG_UCODE 3
+#define SEG_UDATA 4
+#define SEG_TSS   5
+
 #ifndef ASM_FILE
 #include <stdint.h>
 

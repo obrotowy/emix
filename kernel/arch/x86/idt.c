@@ -1,6 +1,6 @@
 #include <x86/idt.h>
 
-extern void* isr_stub_table[];
+extern void* int_vectors[];
 __attribute__((aligned(4096))) static gate_desc_t IDT[256];
 
 
@@ -16,7 +16,7 @@ const gate_desc_t GATE(void* offset, uint16_t seg, uint8_t type, uint8_t dpl) {
 
 void init_idt() {
   for (int i = 0; i<32; ++i)
-    IDT[i] = GATE(isr_stub_table[i], 0x8, 0xE, 0);
+    IDT[i] = GATE(int_vectors[i], 0x8, 0xE, 0);
   
   struct IDTR  idtr = {
     .size = 256 * 8 - 1,
