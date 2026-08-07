@@ -1,7 +1,7 @@
 #pragma once
 
 
-#define PGSIZE 4194304
+#define PGSIZE 4096
 #define PD_ENTRIES 1024
 #define PT_ENTRIES 1024
 
