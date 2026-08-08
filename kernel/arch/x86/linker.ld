@@ -7,9 +7,18 @@ SECTIONS {
     *(.multiboot)
     *(.text)
   }
+  .rodata : {
+    *(.rodata)
+  }
 
+  . = ALIGN(4K);
+  PROVIDE (data = .);
+  .data : {
+    *(.data)
+  }
   .bss BLOCK(4K) : ALIGN(4K) {
     *(COMMON)
     *(.bss)
   }
+  PROVIDE (end = .);
 }

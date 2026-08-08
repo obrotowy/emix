@@ -26,6 +26,8 @@
 #define CR0_PG        0x80000000
 #define CR0_PE        0x1
 
+#define PGROUNDUP(vaddr) ((vaddr+PGSIZE-1) & ~(PGSIZE-1))
+
 #ifndef ASM_FILE
 #include <stdint.h>
 typedef uint32_t pde_t;
