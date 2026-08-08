@@ -6,6 +6,6 @@
 
 void syscall(struct trapframe* tf);
 size_t sys_write(const void* sp);
-int argint(int i, void* sp);
-void* argptr(int i, void* sp);
+int argint(int i, const void* sp);
+void* argptr(int i, const void* sp);
 #endif

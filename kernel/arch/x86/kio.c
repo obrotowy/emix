@@ -26,9 +26,8 @@ void kputc(const char c) {
 }
 
 void kputs(const char* s) {
-  char* p = s;
-  while (*p != '\0') {
-    kputc(*(p++));
+  while (*s != '\0') {
+    kputc(*(s++));
   }
 }
 
