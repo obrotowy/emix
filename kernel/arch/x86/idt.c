@@ -1,4 +1,4 @@
-#include <x86/idt.h>
+#include "x86/idt.h"
 
 extern void* int_vectors[];
 __attribute__((aligned(4096))) static gate_desc_t IDT[256];

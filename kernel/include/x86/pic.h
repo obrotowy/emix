@@ -22,7 +22,7 @@
 
 #ifndef ASM_FILE
 #include <stdint.h>
-#include <x86/io.h>
+#include "x86/io.h"
 
 void init_PIC();
 #endif

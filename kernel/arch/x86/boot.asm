@@ -1,5 +1,4 @@
 #include "x86/multiboot2.h"
-#include "x86/mmu.h"
 #include "x86/mem.h"
 HEADER_LENGTH equ header_end - header_start
 

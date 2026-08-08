@@ -1,4 +1,4 @@
-#include <x86/pic.h>
+#include "x86/pic.h"
 
 #define IRQ1_OFFSET 0x20
 #define IRQ2_OFFSET 0x28

@@ -1,4 +1,4 @@
-#include <x86/gdt.h>
+#include "x86/gdt.h"
 
 seg_desc_t GDT[] = {
   SEG(0,0,0,0), // SEG_NULL

@@ -1,5 +1,5 @@
 #include <stdint.h>
-#include <x86/mmu.h>
+#include "x86/mem.h"
 
 struct mmap_e {
   void* vaddr;
@@ -8,5 +8,5 @@ struct mmap_e {
   uint32_t flags;
 };
 
-void kinit1(void* vaddr_begin, void* vaddr_end);
+void kvminit1(void* vaddr_begin, void* vaddr_end);
 void* palloc();
