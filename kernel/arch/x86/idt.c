@@ -1,7 +1,7 @@
 #include "x86/idt.h"
 
 extern void* int_vectors[];
-__attribute__((aligned(4096))) static gate_desc_t IDT[256];
+volatile __attribute__((aligned(4096))) static gate_desc_t IDT[256];
 
 
 const gate_desc_t GATE(void* offset, uint16_t seg, uint8_t type, uint8_t dpl) {
