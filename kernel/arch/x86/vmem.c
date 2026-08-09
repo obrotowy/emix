@@ -36,7 +36,7 @@ q
 void pfree(void* vaddr) {
   struct list* l;
   if ((uint32_t) vaddr % PGSIZE != 0)
-    asm("int 17"::);  // TODO: switch to panic() later
+    panic("pfree(): vaddr not aligned to page size.");
 
   // All freed pages content is set do 0xDEADBEEF
   // mainly for debugging purposes.
