@@ -4,7 +4,8 @@
 #include "x86/vmem.h"
 #include "kio.h"
 
-extern void* end;
+extern void switchpd(uint32_t);
+extern char end[];
 
 // This page directory is only used for initialization process
 // After calling kvminit2, we're supposed to use new page directory
@@ -18,8 +19,12 @@ void kmain() {
   init_idt();
   // Not sure why end provides physical address assuming that kernel is loaded into 0x0
   // Instead of virtual and assuming that kernel is loaded at 0x100000
-  kvminit1(PTOV(end+EXTMEM), (void*)PTOV(4*1024*1024));
-
+  kvminit1(end, (void*)PTOV(4*1024*1024));
+  pde_t* pd = setupkvm();
+  kprintf("pd = 0x%X\n", (uint32_t)pd);
+  switchpd(VTOP(pd));
+  kprintf("pd switched.\n");
+  kvminit1((void*) PTOV(4*1024*1024), (void*) PTOV(PTOP));
   // Testing that kernel page allocation works
   uint32_t* p = (uint32_t*) palloc();
   p[69] = 0x21376969;

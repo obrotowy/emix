@@ -157,3 +157,9 @@ int kprintf(const char* restrict format, ...) {
   va_end(args);
   return written;
 }
+
+void* memset(void* ptr, uint8_t value, size_t num) {
+  for (void* p = ptr; p<ptr+num; ++p)
+    *(uint8_t*)p = value;
+  return ptr;
+}

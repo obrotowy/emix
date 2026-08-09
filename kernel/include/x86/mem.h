@@ -2,7 +2,7 @@
 
 // Memory layout
 #define EXTMEM 0x100000
-#define PTOP 0xE0000000
+#define PTOP 0x8000000
 #define KERN_BASE 0x80000000
 #define KERN_LINK 0x80100000
 

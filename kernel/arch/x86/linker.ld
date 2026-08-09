@@ -16,7 +16,7 @@ SECTIONS {
   .data : {
     *(.data)
   }
-  .bss BLOCK(4K) : ALIGN(4K) {
+  .bss : {
     *(COMMON)
     *(.bss)
   }

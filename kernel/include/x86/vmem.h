@@ -10,3 +10,4 @@ struct mmap_e {
 
 void kvminit1(void* vaddr_begin, void* vaddr_end);
 void* palloc();
+pde_t* setupkvm();
