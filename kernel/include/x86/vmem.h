@@ -8,6 +8,8 @@ struct mmap_e {
   uint32_t flags;
 };
 
-void kvminit1(void* vaddr_begin, void* vaddr_end);
+void switchpd(uint32_t paddr);
+void init_vmem();
+void freerange(void* vaddr_begin, void* vaddr_end);
 void* palloc();
-pde_t* setupkvm();
+pde_t* setkpd();

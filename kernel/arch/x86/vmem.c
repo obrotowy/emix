@@ -6,7 +6,18 @@
 #include "panic.h"
 #include "kio.h"
 
-extern char data[];
+
+// Symbols provided by linker
+extern char data[]; // Points to begining of .data segment
+extern char end[];  // Points to end of kernel binary
+
+// Kernel Memory Map
+#define KMAP_ENTRIES 3
+struct mmap_e kmap[] = {
+  { (void*) KERN_BASE, 0, EXTMEM, PTE_WRITABLE},  // BIOS memory
+  { (void*) KERN_BASE + EXTMEM, VTOP(KERN_BASE + EXTMEM), VTOP(data), 0},
+  { (void*) data, VTOP(data), PTOP, PTE_WRITABLE}
+};
 
 struct list {
   struct list* next;
@@ -14,18 +25,6 @@ struct list {
 
 struct list* freepages;
 
-/*
-Unused yet. Gotta be used for kvminit2, to setup new pgdir
-with whole 0:PTOP mapped.
-*/
-
-#define KMAP_ENTRIES 3
-
-struct mmap_e kmap[] = {
-  { (void*) KERN_BASE, 0, EXTMEM, PTE_WRITABLE},  // BIOS memory
-  { (void*) KERN_BASE + EXTMEM, VTOP(KERN_BASE + EXTMEM), VTOP(data), 0},
-  { (void*) data, VTOP(data), PTOP, PTE_WRITABLE}
-};
 
 
 // Returns &PTE for given vaddr
@@ -41,7 +40,7 @@ pte_t* traverse_pdir(pde_t* pd, const void* vaddr, bool alloc) {
   } 
   else if (alloc) {
     pt = (pte_t*)palloc();    // Allocate a page to store Page Table in it
-    memset(pt, 0, PGSIZE);
+    memset(pt, 0, PAGE_SIZE);
     *pde = VTOP(pt) | PDE_PRESENT | PDE_WRITABLE | PDE_USER; // TODO: we don't necessarily need PDE_USER here
   }
   else {return NULL;}
@@ -51,12 +50,12 @@ pte_t* traverse_pdir(pde_t* pd, const void* vaddr, bool alloc) {
 
 void pfree(void* vaddr) {
   struct list* l;
-  if ((uint32_t) vaddr % PGSIZE != 0)
+  if ((uint32_t) vaddr % PAGE_SIZE != 0)
     panic("pfree(): vaddr not aligned to page size.");
 
   // All freed pages content is set do 0xDEADBEEF
   // mainly for debugging purposes.
-  for (uint32_t* p = vaddr; p < (uint32_t*)(vaddr + PGSIZE); p+=1)
+  for (uint32_t* p = vaddr; p < (uint32_t*)(vaddr + PAGE_SIZE); p+=1)
     *p = 0xDEADBEEF;
 
   l = (struct list*) vaddr;
@@ -64,11 +63,17 @@ void pfree(void* vaddr) {
   freepages = l;
 }
 
-// This function is called, while boot_pdir is still in use
-// And only first 4MB are mapped.
-void kvminit1(void* vaddr_begin, void* vaddr_end) {
-  void* p = (void*) PAGE_CEIL((uint32_t)vaddr_begin);
-  for (; p < (void*) PAGE_CEIL((uint32_t)vaddr_end-1); p+=PGSIZE) {
+void init_vmem() {
+  kprintf("vmem: assuming %d MB of memory.\n", (PTOP / 1024 / 1024));
+  freerange(end, (void*) PTOV(4*1024*1024));
+  pde_t* pd = setkpd();
+  switchpd(VTOP(pd));
+  freerange((void*) PTOV(4*1024*1024), (void*) PTOV(PTOP));
+}
+
+void freerange(void* vaddr_begin, void* vaddr_end) {
+  void* p = (void*) PAGE_CEIL((uint32_t) vaddr_begin);
+  for (; p < (void*) PAGE_CEIL((uint32_t) vaddr_end - 1); p += PAGE_SIZE) {
     pfree(p);
   }
 }
@@ -85,7 +90,7 @@ void mmap(pde_t* pd, const void* vaddr, size_t size, uint32_t paddr, uint32_t fl
   if (vaddr < begin)
     panic("mmap: begin vaddr is not aligned.\n");
   void* end = (void*) PAGE_CEIL((uint32_t)begin + size);
-  for (uint32_t i = 0; begin+i<end; i += PGSIZE) {
+  for (uint32_t i = 0; begin+i<end; i += PAGE_SIZE) {
     pte_t* pte = traverse_pdir(pd, begin+i, true);
     if (*pte & PTE_PRESENT)
       panic("Tried to map virtual address which is already mapped\n");
@@ -93,9 +98,9 @@ void mmap(pde_t* pd, const void* vaddr, size_t size, uint32_t paddr, uint32_t fl
   }
 }
 
-pde_t* setupkvm() {
+pde_t* setkpd() {
   pde_t* pd = palloc();
-  memset(pd, 0, PGSIZE);
+  memset(pd, 0, PAGE_SIZE);
   struct mmap_e* k = kmap;
   for (; k < kmap + KMAP_ENTRIES; ++k) {
     kprintf("Mapping 0x%X -> 0x%X, size=0x%X\n", k->vaddr, k->paddr_begin, (k->paddr_end - k->paddr_begin));

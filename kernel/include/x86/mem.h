@@ -16,7 +16,7 @@
 #define PTOV(paddr) (paddr + KERN_BASE)
 
 // Paging related staff
-#define PGSIZE 4096
+#define PAGE_SIZE 4096
 #define PD_ENTRIES 1024
 #define PT_ENTRIES 1024
 
@@ -48,5 +48,5 @@ typedef uint32_t pte_t;
 #endif
 
 // Round vaddr to page boundry
-#define PAGE_CEIL(vaddr) ((vaddr+PGSIZE-1) & ~(PGSIZE-1))
-#define PAGE_FLOOR(vaddr) (vaddr & ~(PGSIZE-1))
+#define PAGE_CEIL(vaddr) ((vaddr+PAGE_SIZE-1) & ~(PAGE_SIZE-1))
+#define PAGE_FLOOR(vaddr) (vaddr & ~(PAGE_SIZE-1))
