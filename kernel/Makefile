@@ -5,7 +5,7 @@ CC=i686-elf-gcc
 
 ASFLAGS?=-Iinclude
 PPFLAGS?=-P -Iinclude -DASM_FILE
-CFLAGS=-Iinclude -g -ffreestanding -c -Wall
+CFLAGS=-Iinclude -O2 -g -ffreestanding -c -Wall
 ARCHDIR=arch/$(ARCH)
 
 include $(ARCHDIR)/make.config
