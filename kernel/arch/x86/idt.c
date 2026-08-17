@@ -27,7 +27,7 @@ void init_idt() {
     ".intel_syntax noprefix;"
     "lidt [%0]"
     :
-    : "r"(&idtr)
-    : "eax"
+    : "m"(idtr)
+    :
   );
 }
