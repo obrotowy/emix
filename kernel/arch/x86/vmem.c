@@ -103,7 +103,6 @@ pde_t* setkpd() {
   memset(pd, 0, PAGE_SIZE);
   struct mmap_e* k = kmap;
   for (; k < kmap + KMAP_ENTRIES; ++k) {
-    kprintf("Mapping 0x%X -> 0x%X, size=0x%X\n", k->vaddr, k->paddr_begin, (k->paddr_end - k->paddr_begin));
     mmap(pd, k->vaddr, (k->paddr_end - k->paddr_begin), k->paddr_begin, k->flags);
   }
   return pd;
