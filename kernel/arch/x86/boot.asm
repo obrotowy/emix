@@ -40,7 +40,7 @@ _start:
   mov edx, GDT
   mov eax, GDT
   shl eax, 16
-  or eax, (5*8-1)
+  or eax, (6*8-1)
   shr edx, 16
   push edx
   push eax

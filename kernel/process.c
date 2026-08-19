@@ -1,0 +1,90 @@
+#include "process.h"
+#include "panic.h"
+#include "x86/gdt.h"
+#include "x86/vmem.h"
+#include "x86/mem.h"
+
+/*
+Assembler form of:
+  push 8
+  push msg
+  push 0
+  mov eax, 0x2
+  int 0x80
+  lp:
+  jmp lp
+  msg:
+  db "kielnia", 0
+*/
+static const char* init_proc_code = "\x6a\x08\x68\x12\x00\x00\x00\x6a\x00\xb8\x02\x00\x00\x00\xcd\x80\xeb\xfekielnia";
+
+static struct process ptable[NPROC];
+static struct cpu cpu;
+static int nextpid = 0;
+
+extern void ctx_sw(struct ctx** old, struct ctx* new);
+
+void scheduler() {
+  // At this point, scheduler only runs first process
+  for (struct process* p = ptable; p < ptable+NPROC; ++p) {
+    if (p->state == RUNNABLE) {
+      cpu.proc = p;
+      switch_proc_vmem(p);
+      ctx_sw(&(cpu.scheduler), p->ctx);
+      // at this point we should never return
+      // we need to implement yielding
+      panic("returned to scheduler:/");
+    }
+  }
+}
+
+void switch_proc_vmem(struct process* p) {
+  cpu.tss.ss0 = SEG_KDATA << 3;
+  cpu.tss.esp0 = p->kstack + PAGE_SIZE;
+  cpu.tss.iopb = (uint16_t) 0xFFFF;
+  GDT[SEG_TSS] = SEG((uint32_t)&cpu.tss, sizeof(cpu.tss), 0x40, 0x89);
+  ltr(SEG_TSS << 3);
+  switchpd(VTOP(p->pd));
+}
+
+struct process* allocproc() {
+  struct process* p = ptable;
+  for (; p < &ptable[NPROC]; ++p) {
+    if (p->state == UNUSED) {
+      p->state = EMBRYO;
+      p->kstack = palloc();
+      p->pid = nextpid++;
+      void* sp = p->kstack + PAGE_SIZE;
+      sp -= sizeof(*p->tf);
+      p->tf = (struct trapframe*) sp;
+      sp -= sizeof(*p->ctx);
+      p->ctx = (struct ctx*) sp;
+      memset(p->ctx, 0, sizeof(*p->ctx));
+      p->ctx->eip = (uint32_t) trap_ret;
+      return p;
+    }
+  }
+  panic("No UNUSED entry in ptable");
+  return NULL;
+}
+
+void init_proc_vmem(pde_t* pd, const char* bytecode, size_t size) {
+  char* mem = palloc();
+  memset(mem, 0, PAGE_SIZE);
+  mmap(pd, (void*)0, PAGE_SIZE, VTOP(mem), PTE_WRITABLE | PTE_USER);
+  memcpy(mem, bytecode, size);
+}
+
+void init_proc() {
+  struct process* p = allocproc();
+  p->pd = setkpd();
+  init_proc_vmem(p->pd, init_proc_code, 26);
+  p->tf->cs = (SEG_UCODE << 3) | DPL_USER;
+  p->tf->ds = (SEG_UDATA << 3) | DPL_USER;
+  p->tf->es = p->tf->ds;
+  p->tf->ss = p->tf->ds;
+  p->tf->eflags = 0x200;
+  p->tf->esp = PAGE_SIZE;
+  p->tf->eip = 0;
+  p->state = RUNNABLE;
+}

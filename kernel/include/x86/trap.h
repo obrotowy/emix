@@ -33,6 +33,10 @@ struct trapframe {
   uint16_t ss;
   uint16_t padding6;
 };
+
+extern void trap_ret();
+extern void trap_entry();
+
 #else
 extern trap
 #endif

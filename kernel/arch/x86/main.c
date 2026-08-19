@@ -2,6 +2,7 @@
 #include "x86/pic.h"
 #include "x86/idt.h"
 #include "x86/vmem.h"
+#include "process.h"
 #include "kio.h"
 
 extern void switchpd(uint32_t);
@@ -18,12 +19,8 @@ void kmain() {
   init_PIC();
   init_idt();
   init_vmem();
-  // Testing that kernel page allocation works
-  uint32_t* p = (uint32_t*) palloc();
-  p[69] = 0x21376969;
-  kprintf("0x%X: 0x%X\n", (uint32_t)p, *p);
-  kprintf("0x%X: 0x%X\n", (uint32_t)(p+1), p[1]);
-  kprintf("0x%X: 0x%X\n", (uint32_t)(p+69), p[69]);
 
+  init_proc();
+  scheduler();
   for (;;);
 }

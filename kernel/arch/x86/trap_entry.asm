@@ -2,6 +2,7 @@
 #include "x86/trap.h"
 
 global trap_entry
+global trap_ret
 
 trap_entry:
   ; trap frame

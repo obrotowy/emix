@@ -18,7 +18,8 @@ CFLAGS:=$(CFLAGS) $(KERNEL_ARCH_CFLAGS)
 KERNEL_OBJS=\
 	$(KERNEL_ARCH_OBJS) \
 	syscall.o \
-	syscalls/write.o
+	syscalls/write.o \
+	process.o
 
 .SUFFIXES: .o .c .i .asm
 

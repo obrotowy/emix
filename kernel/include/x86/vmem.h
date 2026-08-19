@@ -1,4 +1,5 @@
 #include <stdint.h>
+#include <stddef.h>
 #include "x86/mem.h"
 
 struct mmap_e {
@@ -13,3 +14,4 @@ void init_vmem();
 void freerange(void* vaddr_begin, void* vaddr_end);
 void* palloc();
 pde_t* setkpd();
+void mmap(pde_t* pd, const void* vaddr, size_t size, uint32_t paddr, uint32_t flags);

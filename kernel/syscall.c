@@ -6,13 +6,13 @@ static void (*syscalls[])(struct trapframe* tf) = {
 };
 
 void syscall(struct trapframe* tf) {
-  syscalls[tf->eax]((void*) (tf->oesp)+24);
+  syscalls[tf->eax]((void*) tf->esp);
 }
 
 int argint(int i, const void* sp) {
-  return *(int*)(sp+4+i*4);
+  return *(int*)(sp+i*4);
 }
 
 void* argptr(int i, const void* sp) {
-  return *(void**)(sp+4+i*4);
+  return *(void**)(sp+i*4);
 }
