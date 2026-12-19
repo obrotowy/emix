@@ -25,4 +25,5 @@
 #include "x86/io.h"
 
 void init_PIC();
+void PIC_sendEOI(uint8_t irq);
 #endif

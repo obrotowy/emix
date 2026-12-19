@@ -2,7 +2,7 @@
 
 #define IRQ1_OFFSET 0x20
 #define IRQ2_OFFSET 0x28
-#define MPIC_MASK 0xFF
+#define MPIC_MASK 0xFD
 #define SPIC_MASK 0xFF
 
 void PIC_sendEOI(uint8_t irq) {

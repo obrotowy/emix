@@ -2,6 +2,7 @@
 #include "x86/pic.h"
 #include "x86/idt.h"
 #include "x86/vmem.h"
+#include "x86/drivers/kbd.h"
 #include "process.h"
 #include "kio.h"
 
@@ -17,6 +18,7 @@ __attribute__((aligned(PAGE_SIZE))) pde_t boot_pdir[PD_ENTRIES] = {
 
 void kmain() {
   init_PIC();
+  kbd_init();
   init_idt();
   init_vmem();
 
