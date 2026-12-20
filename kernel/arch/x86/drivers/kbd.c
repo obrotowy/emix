@@ -59,10 +59,8 @@ void kbd_init() {
   // Enable devices
   ps2_send_cmd(PS2_ENABLE_FIRST_PORT);
   cfg = ps2_read_cfg();
-  cfg |= PS2_FIRST_PORT_INT;
   if (dual) {
     ps2_send_cmd(PS2_ENABLE_SECOND_PORT);
-    cfg |= PS2_SECOND_PORT_INT;
   }
   ps2_write_cfg(cfg);
 
@@ -93,6 +91,14 @@ void kbd_init() {
     }
 #endif
   }
+  // Enable interrupts
+  cfg = ps2_read_cfg();
+  cfg |= PS2_FIRST_PORT_INT;
+  if (dual) {
+    ps2_send_cmd(PS2_ENABLE_SECOND_PORT);
+    cfg |= PS2_SECOND_PORT_INT;
+  }
+  ps2_write_cfg(cfg);
 }
 
 void kbd_handler() {
