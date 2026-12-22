@@ -1,6 +1,7 @@
 #pragma once
 #include "x86/mem.h"
 #include <stdint.h>
+#include <stddef.h>
 #include "x86/trap.h"
 #define NPROC 32
 
@@ -89,7 +90,7 @@ static inline void ltr(uint16_t desc) {
   );
 }
 
-void init_proc();
+void init_proc(const void* bytecode, const size_t size);
 void scheduler();
 void switch_proc_vmem(struct process* p);
 #endif

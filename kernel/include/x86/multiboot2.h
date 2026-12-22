@@ -89,6 +89,10 @@
 
 #ifndef ASM_FILE
 
+#define MULTIBOOT_CEIL(vaddr) ((vaddr+7) & ~(7))
+#define MULTIBOOT_FLOOR(vaddr) (vaddr & ~(7))
+
+
 typedef unsigned char           multiboot_uint8_t;
 typedef unsigned short          multiboot_uint16_t;
 typedef unsigned int            multiboot_uint32_t;

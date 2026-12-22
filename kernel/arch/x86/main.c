@@ -5,6 +5,8 @@
 #include "x86/drivers/kbd.h"
 #include "process.h"
 #include "kio.h"
+#include "panic.h"
+#include "x86/multiboot2.h"
 
 extern void switchpd(uint32_t);
 extern char end[];
@@ -16,13 +18,37 @@ __attribute__((aligned(PAGE_SIZE))) pde_t boot_pdir[PD_ENTRIES] = {
   [KERN_BASE >> 22] = (0) | PDE_PRESENT | PDE_WRITABLE | PDE_PS,
 };
 
-void kmain() {
+void kmain(const uint32_t magic, const void* mbi) {
+  if (magic != 0x36d76289)
+    panic("Multiboot magic mismatch. Use supported bootloader");
+#ifdef DEBUG
+  kprintf("MBI Address: 0x%X\n", (uint32_t) mbi);
+#endif
   init_PIC();
-  kbd_init();
   init_idt();
+  
+  size_t multiboot_size = *((uint32_t*)mbi);
+  
   init_vmem();
-
-  init_proc();
+  kbd_init();
+  
+  struct multiboot_tag_module* mod = NULL;
+  void* ptr = mbi + 8;
+  while (ptr < mbi + multiboot_size) {
+    struct multiboot_tag* tag = (struct multiboot_tag*) ptr;
+#ifdef DEBUG
+    kprintf("Tag at 0x%X: {Type: 0x%X, Size: 0x%X}\n", tag, tag->type, tag->size);
+#endif
+    if (tag->type == MULTIBOOT_TAG_TYPE_MODULE) {
+      mod = (struct multiboot_tag_module*)tag;
+      kprintf("Kernel module %s found: 0x%X - 0x%X; size=%d", mod->cmdline, mod->mod_start, mod->mod_end, mod->size);
+      break;
+    }
+    ptr = (void*) MULTIBOOT_CEIL((uint32_t)ptr + tag->size);
+  }
+  if (!mod)
+    panic("initproc not found.");
+  init_proc((void*) PTOV(mod->mod_start), mod->mod_end - mod->mod_start);
   scheduler();
   for (;;);
 }

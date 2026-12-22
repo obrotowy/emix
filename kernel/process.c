@@ -75,10 +75,10 @@ void init_proc_vmem(pde_t* pd, const char* bytecode, size_t size) {
   memcpy(mem, bytecode, size);
 }
 
-void init_proc() {
+void init_proc(const void* bytecode, const size_t size) {
   struct process* p = allocproc();
   p->pd = setkpd();
-  init_proc_vmem(p->pd, init_proc_code, 26);
+  init_proc_vmem(p->pd, bytecode, size);
   p->tf->cs = (SEG_UCODE << 3) | DPL_USER;
   p->tf->ds = (SEG_UDATA << 3) | DPL_USER;
   p->tf->es = p->tf->ds;

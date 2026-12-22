@@ -37,7 +37,7 @@ pte_t* traverse_pdir(pde_t* pd, const void* vaddr, bool alloc) {
   // Page is present, just return the &PTE
   if (*pde & PDE_PRESENT) {
     pt = (pte_t*) PTOV(((*pde) & 0xFFFFF000));
-  } 
+  }
   else if (alloc) {
     pt = (pte_t*)palloc();    // Allocate a page to store Page Table in it
     memset(pt, 0, PAGE_SIZE);
@@ -57,7 +57,7 @@ void pfree(void* vaddr) {
   // mainly for debugging purposes.
   for (uint32_t* p = vaddr; p < (uint32_t*)(vaddr + PAGE_SIZE); p+=1)
     *p = 0xDEADBEEF;
-
+  
   l = (struct list*) vaddr;
   l->next = freepages;
   freepages = l;
@@ -65,7 +65,7 @@ void pfree(void* vaddr) {
 
 void init_vmem() {
   kprintf("vmem: assuming %d MB of memory.\n", (PTOP / 1024 / 1024));
-  freerange(end, (void*) PTOV(4*1024*1024));
+  freerange((void*) PTOV(3*1024*1024), (void*) PTOV(4*1024*1024));
   pde_t* pd = setkpd();
   switchpd(VTOP(pd));
   freerange((void*) PTOV(4*1024*1024), (void*) PTOV(PTOP));

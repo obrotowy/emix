@@ -20,7 +20,12 @@ extern boot_pdir
 extern GDT
 _start:
   cli
-  
+  ; push multiboot args into kmain
+  mov esp, VTOP(stack_top)
+  add ebx, 0x80000000   ; PTOV
+  push ebx
+  push eax
+
   ; Setup 4MB pages
   mov eax, cr4
   or eax, CR4_PSE
@@ -37,6 +42,7 @@ _start:
 
   ; Initialize stack
   mov esp, stack_top
+  sub esp, 8
   mov edx, GDT
   mov eax, GDT
   shl eax, 16
@@ -45,7 +51,7 @@ _start:
   push edx
   push eax
   lgdt [esp]
-  add esp, 8
+  add esp, 4  ; eax will be passed as return address, kmain wont return anyway
 
   jmp 0x08:.reload_CS
 .reload_CS:
