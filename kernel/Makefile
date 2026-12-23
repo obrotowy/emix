@@ -5,7 +5,7 @@ CC=i686-elf-gcc
 
 ASFLAGS?=-Iinclude
 PPFLAGS?=-P -Iinclude -DASM_FILE
-CFLAGS=-Iinclude -O2 -g -ffreestanding -c -Wall
+CFLAGS=-Iinclude -g -ffreestanding -c -Wall
 ARCHDIR=arch/$(ARCH)
 
 include $(ARCHDIR)/make.config
@@ -19,7 +19,8 @@ KERNEL_OBJS=\
 	$(KERNEL_ARCH_OBJS) \
 	syscall.o \
 	syscalls/write.o \
-	process.o
+	process.o \
+	console.o
 
 .SUFFIXES: .o .c .i .asm
 
@@ -40,4 +41,4 @@ kernel.elf: $(KERNEL_OBJS)
 
 clean:
 	rm -f kernel.elf
-	rm -f $(BOJS) *.o */*.o */*/*.o
+	rm -f $(KERNEL_OBJS) *.o */*.o */*/*.o

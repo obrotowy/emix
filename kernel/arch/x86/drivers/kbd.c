@@ -1,4 +1,5 @@
 #include <x86/ps2.h>
+#include <x86/drivers/kbd.h>
 #include <kio.h>
 #include <panic.h>
 #include <stdbool.h>
@@ -14,7 +15,7 @@ void kbd_init() {
 
   // Flush buffer
   while (ps2_read_status() & PS2_OUTPUT_STATUS)
-    ps2_read_data();
+    ps2_read_data_int();
 
   // Set configuration byte
   ps2_cfg_t cfg = ps2_read_cfg();
@@ -23,7 +24,7 @@ void kbd_init() {
 
   // Controler self-test
   ps2_send_cmd(PS2_TEST_CTRL);
-  uint8_t response = ps2_read_data();
+  uint8_t response = ps2_read_data_int();
   if (response != 0x55) {
     kprintf("PS/2 Self-test response: 0x%X\n", response);
     panic("PS/2 controler self-test failed failed");
@@ -45,12 +46,12 @@ void kbd_init() {
 
   // Test ports
   ps2_send_cmd(PS2_TEST_FIRST_PORT);
-  response = ps2_read_data();
+  response = ps2_read_data_int();
 #ifdef DEBUG
   kprintf("[ps2] First port test %s.\n", (response == 0) ? "succeded" : "failed");
 #endif
   if (dual) {
-    response = ps2_read_data();
+    response = ps2_read_data_int();
 #ifdef DEBUG
     kprintf("[ps2] Second port test %s.\n", (response == 0) ? "succeded" : "failed");
 #endif
@@ -94,6 +95,7 @@ void kbd_init() {
   // Enable interrupts
   cfg = ps2_read_cfg();
   cfg |= PS2_FIRST_PORT_INT;
+  cfg |= PS2_FIRST_PORT_TRANS;
   if (dual) {
     ps2_send_cmd(PS2_ENABLE_SECOND_PORT);
     cfg |= PS2_SECOND_PORT_INT;
@@ -101,9 +103,22 @@ void kbd_init() {
   ps2_write_cfg(cfg);
 }
 
-void kbd_handler() {
-  uint8_t c = ps2_read_data();
-#ifdef DEBUG
-  kprintf("[ps2] kb press: 0x%X\n", c);
-#endif
+char kbd_getc() {
+  static unsigned char kb_map[256] =
+    {
+      NO,   0x1B, '1',  '2',  '3',  '4',  '5',  '6',  // 0x00
+      '7',  '8',  '9',  '0',  '-',  '=',  '\b', '\t',
+      'q',  'w',  'e',  'r',  't',  'y',  'u',  'i',  // 0x10
+      'o',  'p',  '[',  ']',  '\n', NO,   'a',  's',
+      'd',  'f',  'g',  'h',  'j',  'k',  'l',  ';',  // 0x20
+      '\'', '`',  NO,   '\\', 'z',  'x',  'c',  'v',
+      'b',  'n',  'm',  ',',  '.',  '/',  NO,   '*',  // 0x30
+      NO,   ' ',  NO,   NO,   NO,   NO,   NO,   NO,
+      NO,   NO,   NO,   NO,   NO,   NO,   NO,   '7',  // 0x40
+      '8',  '9',  '-',  '4',  '5',  '6',  '+',  '1',
+      '2',  '3',  '0',  '.',  NO,   NO,   NO,   NO,   // 0x50
+      [0xB5] '/',       // KP_Div
+    };
+  uint8_t data = ps2_read_data_int();
+  return kb_map[data];
 }

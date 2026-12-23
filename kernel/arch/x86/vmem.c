@@ -55,8 +55,8 @@ void pfree(void* vaddr) {
 
   // All freed pages content is set do 0xDEADBEEF
   // mainly for debugging purposes.
-  for (uint32_t* p = vaddr; p < (uint32_t*)(vaddr + PAGE_SIZE); p+=1)
-    *p = 0xDEADBEEF;
+  //for (uint32_t* p = vaddr; p < (uint32_t*)(vaddr + PAGE_SIZE); p+=1)
+  //  *p = 0xDEADBEEF;
   
   l = (struct list*) vaddr;
   l->next = freepages;

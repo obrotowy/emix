@@ -41,7 +41,7 @@ void kmain(const uint32_t magic, const void* mbi) {
 #endif
     if (tag->type == MULTIBOOT_TAG_TYPE_MODULE) {
       mod = (struct multiboot_tag_module*)tag;
-      kprintf("Kernel module %s found: 0x%X - 0x%X; size=%d", mod->cmdline, mod->mod_start, mod->mod_end, mod->size);
+      kprintf("Kernel module %s found: 0x%X - 0x%X; size=%d\n", mod->cmdline, mod->mod_start, mod->mod_end, mod->size);
       break;
     }
     ptr = (void*) MULTIBOOT_CEIL((uint32_t)ptr + tag->size);

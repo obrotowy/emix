@@ -3,7 +3,7 @@
 #include "syscall.h"
 #include "x86/pic.h"
 #include "x86/drivers/timer.h"
-#include "x86/drivers/kbd.h"
+#include "console.h"
 
 extern void exception_handler(unsigned int);
 
@@ -13,7 +13,7 @@ void trap(struct trapframe *tf) {
       syscall(tf);
       break;
     case T_IRQ1_KBD:
-      kbd_handler();
+      console_interrupt();
       PIC_sendEOI(1);
       break;
 

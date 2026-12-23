@@ -1,12 +1,13 @@
 #include "syscall.h"
 #include <x86/trap.h>
 #include "kio.h"
-static void (*syscalls[])(struct trapframe* tf) = {
+static unsigned (*syscalls[])(struct trapframe* tf) = {
+  [SYS_READ] = (void(*))&sys_read,
   [SYS_WRITE] = (void(*))&sys_write
 };
 
 void syscall(struct trapframe* tf) {
-  syscalls[tf->eax]((void*) tf->esp);
+  tf->eax = syscalls[tf->eax]((void*) tf->esp);
 }
 
 int argint(int i, const void* sp) {
