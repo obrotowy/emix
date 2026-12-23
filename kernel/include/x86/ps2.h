@@ -50,6 +50,9 @@ static inline uint8_t ps2_read_data() {
   return inb(PS2_DATA_PORT);
 }
 
+static inline uint8_t ps2_read_data_int() {
+  return inb(PS2_DATA_PORT);
+}
 
 static inline void ps2_send_data(uint8_t data) {
   while (ps2_read_status() & PS2_INPUT_STATUS);
@@ -63,7 +66,7 @@ static inline void ps2_send_cmd(uint8_t cmd) {
 
 static inline ps2_cfg_t ps2_read_cfg() {
   ps2_send_cmd(PS2_READ_BYTE);
-  return ps2_read_data();
+  return ps2_read_data_int();
 }
 
 static inline void ps2_write_cfg(ps2_cfg_t cfg) {

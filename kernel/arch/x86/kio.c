@@ -16,6 +16,7 @@ void kputc(const char c) {
   if (c == '\n') {
     cur_pos_x = 0;
     ++cur_pos_y;
+    cur_pos_y %= VGA_HEIGH;
     return;
   }
   vga_buf[cur_pos_y * VGA_WIDTH + cur_pos_x++] = (uint16_t) c | (uint16_t) COLOR << 8;
