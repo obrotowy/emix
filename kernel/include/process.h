@@ -93,4 +93,5 @@ static inline void ltr(uint16_t desc) {
 void init_proc(const void* bytecode, const size_t size);
 void scheduler();
 void switch_proc_vmem(struct process* p);
+void yield();
 #endif

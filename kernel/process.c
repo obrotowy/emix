@@ -26,16 +26,24 @@ extern void ctx_sw(struct ctx** old, struct ctx* new);
 
 void scheduler() {
   // At this point, scheduler only runs first process
-  for (struct process* p = ptable; p < ptable+NPROC; ++p) {
-    if (p->state == RUNNABLE) {
-      cpu.proc = p;
-      switch_proc_vmem(p);
-      ctx_sw(&(cpu.scheduler), p->ctx);
-      // at this point we should never return
-      // we need to implement yielding
-      panic("returned to scheduler:/");
+  while (1) {
+    for (struct process* p = ptable; p < ptable+NPROC; ++p) {
+      if (p->state == RUNNABLE) {
+        cpu.proc = p;
+        p->state = RUNNING;
+        switch_proc_vmem(p);
+        ctx_sw(&(cpu.scheduler), p->ctx);
+        // at this point we should never return
+        // we need to implement yielding
+        p->state = RUNNABLE;
+        cpu.proc = NULL;
+      }
     }
   }
+}
+
+void yield() {
+  ctx_sw(&(cpu.proc->ctx), cpu.scheduler);
 }
 
 void switch_proc_vmem(struct process* p) {

@@ -25,6 +25,7 @@ struct list {
 
 struct list* freepages;
 
+static pde_t* kpdir;
 
 
 // Returns &PTE for given vaddr
@@ -66,8 +67,8 @@ void pfree(void* vaddr) {
 void init_vmem() {
   kprintf("vmem: assuming %d MB of memory.\n", (PTOP / 1024 / 1024));
   freerange((void*) PTOV(3*1024*1024), (void*) PTOV(4*1024*1024));
-  pde_t* pd = setkpd();
-  switchpd(VTOP(pd));
+  kpdir = setkpd();
+  switchpd(VTOP(kpdir));
   freerange((void*) PTOV(4*1024*1024), (void*) PTOV(PTOP));
 }
 
