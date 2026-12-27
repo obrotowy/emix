@@ -1,5 +1,6 @@
 #include <x86/drivers/kbd.h>
 #include "kio.h"
+#include "process.h"
 
 struct input{
   char buf[128];
@@ -16,11 +17,11 @@ void console_interrupt() {
   }
   if (c == '\n')
     input.write_idx = input.edit_idx;
+    wakeup(&input);
 }
 
 int console_read(char* buf, int size) {
-  if (input.read_idx == input.write_idx)
-    return 0;
+  sleep(&input);
   int n_size = input.write_idx - input.read_idx;
   memcpy(buf, input.buf+input.read_idx, n_size);
   input.read_idx = input.write_idx;

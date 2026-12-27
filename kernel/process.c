@@ -46,6 +46,21 @@ void yield() {
   ctx_sw(&(cpu.proc->ctx), cpu.scheduler);
 }
 
+void sleep(const void* chan) {
+  cpu.proc->chan = chan;
+  cpu.proc->state = SLEEPING;
+  yield();
+}
+
+void wakeup(const void* chan) {
+  for (struct process* p = ptable; p < ptable+NPROC; ++p) {
+    if (p->state == SLEEPING && p->chan == chan) {
+      p->state = RUNNABLE;
+      p->chan = NULL;
+    }
+  }
+}
+
 void switch_proc_vmem(struct process* p) {
   cpu.tss.ss0 = SEG_KDATA << 3;
   cpu.tss.esp0 = p->kstack + PAGE_SIZE;

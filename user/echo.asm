@@ -17,8 +17,6 @@ loop:
   mov eax, 0
   int 0x80
   add esp, 12
-  cmp eax, 0
-  je loop
 ; write(0, buf, n)
   push eax
   push ebx

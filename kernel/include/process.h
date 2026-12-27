@@ -73,6 +73,7 @@ struct process {
   struct process* parent;
   struct trapframe* tf;
   struct ctx* ctx;
+  void* chan;
   char name[16];
 };
 
@@ -94,4 +95,6 @@ void init_proc(const void* bytecode, const size_t size);
 void scheduler();
 void switch_proc_vmem(struct process* p);
 void yield();
+void sleep(const void* chan);
+void wakeup(const void* chan);
 #endif
