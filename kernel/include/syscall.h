@@ -1,9 +1,12 @@
-#define SYS_READ 0
-#define SYS_WRITE 1
+#pragma once
+
+#define SYS_READ 3
+#define SYS_WRITE 4
 
 #ifndef ASM_FILE
 #include <stddef.h>
 #include "x86/trap.h"
+#include "console.h"
 
 void syscall(struct trapframe* tf);
 unsigned sys_write(const void* sp);

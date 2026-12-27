@@ -3,7 +3,7 @@ BITS 32
 push msg_end - msg
 push msg
 push 0
-mov eax, 0x1
+mov eax, 0x4
 int 0x80
 add esp, 12
 ; char buf[128]
@@ -14,14 +14,14 @@ loop:
   push 128
   push ebx
   push 0
-  mov eax, 0
+  mov eax, 3
   int 0x80
   add esp, 12
 ; write(0, buf, n)
   push eax
   push ebx
   push 0
-  mov eax, 1
+  mov eax, 4
   int 0x80
   add esp, 12
 jmp loop
