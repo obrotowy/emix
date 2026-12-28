@@ -13,7 +13,7 @@ enum pstate {
   SLEEPING,
   RUNNABLE,
   RUNNING, 
-  ZBOMIE
+  ZOMBIE
 };
 
 
@@ -100,4 +100,5 @@ void wakeup(const void* chan);
 int fork();
 int execve(const void* bytecode, const unsigned size);
 int exit(int code);
+void freeproc(struct process* p);
 #endif

@@ -65,4 +65,15 @@ static inline void io_wait() {
   outb(0x80, 0);
 }
 
+static inline uint32_t get_cr3() {
+  uint32_t ret;
+  asm volatile(
+    "mov eax, cr3"
+    : "=a"(ret)
+    :
+    : "memory"
+  );
+  return ret;
+}
+
 #endif

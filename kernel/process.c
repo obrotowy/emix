@@ -25,18 +25,27 @@ static int nextpid = 0;
 extern void ctx_sw(struct ctx** old, struct ctx* new);
 
 void scheduler() {
-  // At this point, scheduler only runs first process
   while (1) {
     for (struct process* p = ptable; p < ptable+NPROC; ++p) {
-      if (p->state == RUNNABLE) {
-        cpu.proc = p;
-        p->state = RUNNING;
-        switch_proc_vmem(p);
-        ctx_sw(&(cpu.scheduler), p->ctx);
+      switch (p->state) {
+        case RUNNABLE:
+          cpu.proc = p;
+          p->state = RUNNING;
+          switch_proc_vmem(p);
+          ctx_sw(&(cpu.scheduler), p->ctx);
 
-        if (p->state == RUNNING)
-          p->state = RUNNABLE;
-        cpu.proc = NULL;
+          // CPU continues execution here after process exit()
+          // and we don't want to set ZOMBIE process back to RUNNABLE
+          if (p->state == RUNNING)
+            p->state = RUNNABLE;
+          cpu.proc = NULL;
+          break;
+        case ZOMBIE:
+          free_proc_mem(p);
+          p->state = UNUSED;
+          break;
+        default:
+          continue;
       }
     }
   }
@@ -136,7 +145,7 @@ int execve(const void* buf, unsigned size) {
 int exit(int code) {
   struct process* p = cpu.proc;
   // TODO: free process memory
-  p->state = UNUSED;
+  p->state = ZOMBIE;
   cpu.proc = NULL;
   ctx_sw(&p->ctx, cpu.scheduler);
 }

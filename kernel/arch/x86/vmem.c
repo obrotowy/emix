@@ -1,3 +1,4 @@
+#include "process.h"
 #include "x86/vmem.h"
 #include "x86/mem.h"
 #include <stddef.h>
@@ -5,6 +6,7 @@
 #include <stdbool.h>
 #include "panic.h"
 #include "kio.h"
+#include "x86/io.h"
 
 
 // Symbols provided by linker
@@ -56,8 +58,8 @@ void pfree(void* vaddr) {
 
   // All freed pages content is set do 0xDEADBEEF
   // mainly for debugging purposes.
-  for (uint32_t* p = vaddr; p < (uint32_t*)(vaddr + PAGE_SIZE); p+=1)
-    *p = 0xDEADBEEF;
+  //for (uint32_t* p = vaddr; p < (uint32_t*)(vaddr + PAGE_SIZE); p+=1)
+  //  *p = 0xDEADBEEF;
   
   l = (struct list*) vaddr;
   l->next = freepages;
@@ -142,4 +144,24 @@ void load_bytecode(const void* bytecode, const unsigned size, pde_t* dst) {
     unsigned paddr = *pte & 0xFFFFF000;
     memcpy((void*)PTOV(paddr), bytecode+i, size);
   }
+}
+
+void free_proc_mem(struct process* p) {
+  if (get_cr3() != VTOP(p->pd))
+    switchpd(VTOP(kpdir));
+    
+  for (unsigned pde_i = 0; pde_i < PD_ENTRIES; ++pde_i) {
+    pde_t* pde = &p->pd[pde_i];
+    if (*pde & PDE_PRESENT) {
+      pte_t* pt = (pte_t*)PTOV(*pde & 0xFFFFF000);
+      for (unsigned pte_i = 0; pte_i < PT_ENTRIES; ++pte_i) {
+        pte_t* pte = &pt[pte_i];
+        if (*pte & PTE_PRESENT && *pte & PTE_USER)
+          pfree((void*)PTOV(*pte & 0xFFFFF000));
+      }
+      pfree((void*)PTOV(*pde & 0xFFFFF000));
+    }
+  }
+  pfree(p->kstack);
+  pfree(p->pd);
 }

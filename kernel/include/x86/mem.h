@@ -9,11 +9,11 @@
 
 // Physical <-> Virtual address translation
 #ifdef ASM_FILE
-#define VTOP(vaddr) (vaddr - KERN_BASE)
+#define VTOP(vaddr) ((vaddr) - KERN_BASE)
 #else
-#define VTOP(vaddr) ((uint32_t) vaddr - KERN_BASE)
+#define VTOP(vaddr) ((uint32_t)(vaddr) - KERN_BASE)
 #endif
-#define PTOV(paddr) (paddr + KERN_BASE)
+#define PTOV(paddr) ((uint32_t)(paddr) + KERN_BASE)
 
 // Paging related staff
 #define PAGE_SIZE 4096
