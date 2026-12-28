@@ -4,6 +4,7 @@
 #include "process.h"
 
 static int (*syscalls[])(struct trapframe* tf) = {
+  [SYS_EXIT] = (void(*))&sys_exit,
   [SYS_FORK] = (void(*))&sys_fork,
   [SYS_READ] = (void(*))&sys_read,
   [SYS_WRITE] = (void(*))&sys_write,
@@ -49,4 +50,10 @@ int sys_execve(const void* sp) {
   const void* bytecode = argptr(0, sp);
   const unsigned size = argint(1, sp);
   return execve(bytecode, size);
+}
+
+// exit(int code);
+int sys_exit(const void* sp) {
+  const int code = argint(0, sp);
+  return exit(code);
 }

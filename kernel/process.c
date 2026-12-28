@@ -33,9 +33,9 @@ void scheduler() {
         p->state = RUNNING;
         switch_proc_vmem(p);
         ctx_sw(&(cpu.scheduler), p->ctx);
-        // at this point we should never return
-        // we need to implement yielding
-        p->state = RUNNABLE;
+
+        if (p->state == RUNNING)
+          p->state = RUNNABLE;
         cpu.proc = NULL;
       }
     }
@@ -131,4 +131,12 @@ int execve(const void* buf, unsigned size) {
   load_bytecode(buf, size, p->pd);
   p->tf->esp = PAGE_SIZE;
   p->tf->eip = 0;
+}
+
+int exit(int code) {
+  struct process* p = cpu.proc;
+  // TODO: free process memory
+  p->state = UNUSED;
+  cpu.proc = NULL;
+  ctx_sw(&p->ctx, cpu.scheduler);
 }
