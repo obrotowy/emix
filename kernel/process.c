@@ -3,6 +3,7 @@
 #include "x86/gdt.h"
 #include "x86/vmem.h"
 #include "x86/mem.h"
+#include "x86/io.h"
 
 static struct process ptable[NPROC];
 static struct cpu cpu;
@@ -13,6 +14,7 @@ extern void ctx_sw(struct ctx** old, struct ctx* new);
 void scheduler() {
   while (1) {
     for (struct process* p = ptable; p < ptable+NPROC; ++p) {
+      cli();
       switch (p->state) {
         case RUNNABLE:
           cpu.proc = p;
@@ -31,14 +33,16 @@ void scheduler() {
           p->state = UNUSED;
           break;
         default:
-          continue;
+          break;
       }
+      sti();
     }
   }
 }
 
 void yield() {
-  ctx_sw(&(cpu.proc->ctx), cpu.scheduler);
+  if (cpu.proc)
+    ctx_sw(&(cpu.proc->ctx), cpu.scheduler);
 }
 
 void sleep(void* chan) {
