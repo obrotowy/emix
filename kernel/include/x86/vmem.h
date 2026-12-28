@@ -15,3 +15,4 @@ void freerange(void* vaddr_begin, void* vaddr_end);
 void* palloc();
 pde_t* setkpd();
 void mmap(pde_t* pd, const void* vaddr, size_t size, uint32_t paddr, uint32_t flags);
+pde_t* copy_proc_mem(const pde_t* pd, unsigned size);

@@ -102,6 +102,7 @@ void init_proc(const void* bytecode, const size_t size) {
   struct process* p = allocproc();
   p->pd = setkpd();
   init_proc_vmem(p->pd, bytecode, size);
+  p->size = size;
   p->tf->cs = (SEG_UCODE << 3) | DPL_USER;
   p->tf->ds = (SEG_UDATA << 3) | DPL_USER;
   p->tf->es = p->tf->ds;
@@ -110,4 +111,16 @@ void init_proc(const void* bytecode, const size_t size) {
   p->tf->esp = PAGE_SIZE;
   p->tf->eip = 0;
   p->state = RUNNABLE;
+}
+
+int fork() {
+  struct process* p = allocproc();
+  if (p == NULL)
+    return -1;
+  p->pd = copy_proc_mem(cpu.proc->pd, cpu.proc->size);
+  *p->tf = *cpu.proc->tf;
+  p->parent = cpu.proc;
+  p->tf->eax = 0;
+  p->state = RUNNABLE;
+  return p->pid;
 }

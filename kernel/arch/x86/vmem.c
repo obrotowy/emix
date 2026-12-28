@@ -109,3 +109,26 @@ pde_t* setkpd() {
   return pd;
 }
 
+pde_t* copy_proc_mem(const pde_t* src, unsigned size) {
+  pde_t* d;
+  pte_t* pte;
+  uint32_t paddr, flags;
+  char* mem;
+
+  if ((d = setkpd()) == NULL)
+    return NULL;
+  for (int i = 0; i < size; i += PAGE_SIZE) {
+    if ((pte = traverse_pdir(src, (void*) i, false)) == 0)
+      panic("copyuvm: pte should exist.");
+    if (!(*pte & PTE_PRESENT))
+      panic("copyuvm: page not present");
+    paddr = *pte & 0xFFFFF000;
+    flags = *pte & 0xFFF;
+    if ((mem = palloc()) == NULL)
+      panic("copyuvm: page allocation failed");
+    memcpy(mem, (char*)PTOV(paddr), PAGE_SIZE);
+    mmap(d, (void*)i, PAGE_SIZE, VTOP(mem), flags);
+  }
+
+  return d;
+}

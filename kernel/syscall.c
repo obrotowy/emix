@@ -1,7 +1,10 @@
 #include "syscall.h"
 #include <x86/trap.h>
 #include "kio.h"
-static unsigned (*syscalls[])(struct trapframe* tf) = {
+#include "process.h"
+
+static int (*syscalls[])(struct trapframe* tf) = {
+  [SYS_FORK] = (void(*))&sys_fork,
   [SYS_READ] = (void(*))&sys_read,
   [SYS_WRITE] = (void(*))&sys_write
 };
@@ -19,7 +22,7 @@ void* argptr(int i, const void* sp) {
 }
 
 // write(int fd, const void* buf, size_t size)
-unsigned sys_write(const void* sp) {
+int sys_write(const void* sp) {
   size_t size = argint(2, sp);
   const void* buf = argptr(1, sp);
   size_t i = 0;
@@ -30,8 +33,12 @@ unsigned sys_write(const void* sp) {
 }
 
 // read(int fd, void* buf, size_t size)
-unsigned sys_read(const void* sp) {
+int sys_read(const void* sp) {
   size_t size = argint(2, sp);
   void* buf = argptr(1, sp);
   return console_read(buf, size);
+}
+
+int sys_fork(const void* sp) {
+  return fork();
 }
