@@ -15,9 +15,10 @@ void console_interrupt() {
     input.buf[input.edit_idx++] = c;
     kputc(c);
   }
-  if (c == '\n')
+  if (c == '\n') {
     input.write_idx = input.edit_idx;
     wakeup(&input);
+  }
 }
 
 int console_read(char* buf, int size) {

@@ -33,7 +33,7 @@ void kmain(const uint32_t magic, const void* mbi) {
   kbd_init();
   
   struct multiboot_tag_module* mod = NULL;
-  void* ptr = mbi + 8;
+  const void* ptr = mbi + 8;
   while (ptr < mbi + multiboot_size) {
     struct multiboot_tag* tag = (struct multiboot_tag*) ptr;
 #ifdef DEBUG

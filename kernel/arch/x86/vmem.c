@@ -111,7 +111,7 @@ pde_t* setkpd() {
   return pd;
 }
 
-pde_t* copy_proc_mem(const pde_t* src, unsigned size) {
+pde_t* copy_proc_mem(pde_t* src, unsigned size) {
   pde_t* d;
   pte_t* pte;
   uint32_t paddr, flags;

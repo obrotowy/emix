@@ -76,4 +76,12 @@ static inline uint32_t get_cr3() {
   return ret;
 }
 
+static inline void cli() {
+  asm volatile("cli":::);
+}
+
+static inline void sti() {
+  asm volatile("sti":::);
+}
+
 #endif

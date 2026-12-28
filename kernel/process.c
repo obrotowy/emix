@@ -4,20 +4,6 @@
 #include "x86/vmem.h"
 #include "x86/mem.h"
 
-/*
-Assembler form of:
-  push 8
-  push msg
-  push 0
-  mov eax, 0x2
-  int 0x80
-  lp:
-  jmp lp
-  msg:
-  db "kielnia", 0
-*/
-static const char* init_proc_code = "\x6a\x08\x68\x12\x00\x00\x00\x6a\x00\xb8\x02\x00\x00\x00\xcd\x80\xeb\xfekielnia";
-
 static struct process ptable[NPROC];
 static struct cpu cpu;
 static int nextpid = 0;
@@ -55,7 +41,7 @@ void yield() {
   ctx_sw(&(cpu.proc->ctx), cpu.scheduler);
 }
 
-void sleep(const void* chan) {
+void sleep(void* chan) {
   cpu.proc->chan = chan;
   cpu.proc->state = SLEEPING;
   yield();
@@ -140,6 +126,7 @@ int execve(const void* buf, unsigned size) {
   load_bytecode(buf, size, p->pd);
   p->tf->esp = PAGE_SIZE;
   p->tf->eip = 0;
+  return 0;
 }
 
 int exit(int code) {
@@ -148,4 +135,5 @@ int exit(int code) {
   p->state = ZOMBIE;
   cpu.proc = NULL;
   ctx_sw(&p->ctx, cpu.scheduler);
+  return code;
 }
