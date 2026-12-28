@@ -98,4 +98,5 @@ void yield();
 void sleep(const void* chan);
 void wakeup(const void* chan);
 int fork();
+int execve(const void* bytecode, const unsigned size);
 #endif

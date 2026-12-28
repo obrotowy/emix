@@ -132,3 +132,14 @@ pde_t* copy_proc_mem(const pde_t* src, unsigned size) {
 
   return d;
 }
+
+void load_bytecode(const void* bytecode, const unsigned size, pde_t* dst) {
+  pte_t* pte;
+  // TODO: This will crash if bytecode is longer than single page
+  for (unsigned i = 0; i<size; i += PAGE_SIZE) {
+    if ((pte = traverse_pdir(dst, (void*)i, false)) == NULL)
+      panic("load_bytecode: page should exist");
+    unsigned paddr = *pte & 0xFFFFF000;
+    memcpy((void*)PTOV(paddr), bytecode+i, size);
+  }
+}

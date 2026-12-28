@@ -124,3 +124,11 @@ int fork() {
   p->state = RUNNABLE;
   return p->pid;
 }
+
+// TODO: this should receive executable path, not buffer with bytecode
+int execve(const void* buf, unsigned size) {
+  struct process* p = cpu.proc;
+  load_bytecode(buf, size, p->pd);
+  p->tf->esp = PAGE_SIZE;
+  p->tf->eip = 0;
+}

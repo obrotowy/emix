@@ -6,7 +6,8 @@
 static int (*syscalls[])(struct trapframe* tf) = {
   [SYS_FORK] = (void(*))&sys_fork,
   [SYS_READ] = (void(*))&sys_read,
-  [SYS_WRITE] = (void(*))&sys_write
+  [SYS_WRITE] = (void(*))&sys_write,
+  [SYS_EXECVE] = (void(*))&sys_execve
 };
 
 void syscall(struct trapframe* tf) {
@@ -41,4 +42,11 @@ int sys_read(const void* sp) {
 
 int sys_fork(const void* sp) {
   return fork();
+}
+
+// execve(const void* bytecode, const unsigned size)
+int sys_execve(const void* sp) {
+  const void* bytecode = argptr(0, sp);
+  const unsigned size = argint(1, sp);
+  return execve(bytecode, size);
 }
