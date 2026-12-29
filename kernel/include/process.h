@@ -92,6 +92,7 @@ static inline void ltr(uint16_t desc) {
 }
 
 void init_proc(const void* bytecode, const size_t size);
+void init_proc_elf(const void* elfFile, const size_t fsize);
 void scheduler();
 void switch_proc_vmem(struct process* p);
 void yield();

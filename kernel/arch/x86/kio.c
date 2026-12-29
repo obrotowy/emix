@@ -173,3 +173,11 @@ void* memcpy(void* restrict dest, const void* restrict src, size_t size) {
   }
   return dest;
 }
+
+int memcmp(const void* s1, const void* s2, unsigned n) {
+  int result = 0;
+  for (unsigned i = 0; i<n && result == 0; ++i) {
+    result = ((uint8_t*)s1)[i] - ((uint8_t*)s2)[i];
+  }
+  return result;
+}

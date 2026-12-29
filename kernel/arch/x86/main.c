@@ -48,7 +48,7 @@ void kmain(const uint32_t magic, const void* mbi) {
   }
   if (!mod)
     panic("initproc not found.");
-  init_proc((void*) PTOV(mod->mod_start), mod->mod_end - mod->mod_start);
+  init_proc_elf((void*) PTOV(mod->mod_start), mod->mod_end - mod->mod_start);
   scheduler();
   for (;;);
 }

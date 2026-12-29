@@ -2,7 +2,6 @@
 #include "kio.h"
 #include "syscall.h"
 #include "x86/pic.h"
-#include "x86/drivers/timer.h"
 #include "console.h"
 #include "process.h"
 

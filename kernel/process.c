@@ -4,6 +4,8 @@
 #include "x86/vmem.h"
 #include "x86/mem.h"
 #include "x86/io.h"
+#include "kio.h"
+#include <elf.h>
 
 static struct process ptable[NPROC];
 static struct cpu cpu;
@@ -109,6 +111,26 @@ void init_proc(const void* bytecode, const size_t size) {
   p->tf->eflags = 0x200;
   p->tf->esp = PAGE_SIZE;
   p->tf->eip = 0;
+  p->state = RUNNABLE;
+}
+
+void init_proc_elf(const void* elfFile, const size_t fsize) {
+  Elf32_Ehdr* elfHeader = (Elf32_Ehdr*) elfFile;
+  Elf32_Phdr* programHeader = (Elf32_Phdr*) (elfFile+elfHeader->e_phoff);
+  void* bytecode = elfFile + programHeader->p_offset;
+  size_t size = programHeader->p_filesz;
+
+  struct process* p = allocproc();
+  p->pd = setkpd();
+  init_proc_vmem(p->pd, bytecode, size);
+  p->size = size;
+  p->tf->cs = (SEG_UCODE << 3) | DPL_USER;
+  p->tf->ds = (SEG_UDATA << 3) | DPL_USER;
+  p->tf->es = p->tf->ds;
+  p->tf->ss = p->tf->ds;
+  p->tf->eflags = 0x200;
+  p->tf->esp = PAGE_SIZE;
+  p->tf->eip = elfHeader->e_entry;
   p->state = RUNNABLE;
 }
 
